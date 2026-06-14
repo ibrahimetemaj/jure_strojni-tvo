@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="sl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d1b2a">
+  <title>Kviz strojništvo</title>
+  <style>
+    :root {
+      --ink: #12202f;
+      --muted: #5f6f7f;
+      --paper: #f7f3ea;
+      --card: #fffdf7;
+      --navy: #0d1b2a;
+      --blue: #176b87;
+      --orange: #f28c28;
+      --green: #27885c;
+      --red: #bd3d3d;
+      --line: #d9d1c2;
+      --shadow: 0 18px 50px rgba(13, 27, 42, .12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 12%, rgba(242, 140, 40, .15), transparent 25rem),
+        linear-gradient(135deg, #f4efe4, #edf5f4);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button { font: inherit; }
+
+    .shell {
+      width: min(960px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 48px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 26px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .mark {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      color: white;
+      background: var(--navy);
+      font-weight: 900;
+      letter-spacing: -.04em;
+      box-shadow: var(--shadow);
+    }
+
+    h1, h2, p { margin-top: 0; }
+    h1 { margin-bottom: 2px; font-size: clamp(1.3rem, 3vw, 1.85rem); }
+    .subtitle { margin: 0; color: var(--muted); font-size: .94rem; }
+
+    .pill {
+      padding: 8px 12px;
+      border: 1px solid rgba(23, 107, 135, .25);
+      border-radius: 999px;
+      color: var(--blue);
+      background: rgba(255,255,255,.7);
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .panel {
+      overflow: hidden;
+      border: 1px solid rgba(13, 27, 42, .1);
+      border-radius: 26px;
+      background: rgba(255, 253, 247, .92);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .progress-track {
+      height: 8px;
+      background: #dfe8e7;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--orange), var(--blue));
+      transition: width .3s ease;
+    }
+
+    .content { padding: clamp(24px, 5vw, 50px); }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: .92rem;
+    }
+
+    .ticket {
+      color: var(--orange);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .question {
+      margin-bottom: 10px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.65rem, 4vw, 2.45rem);
+      line-height: 1.12;
+      letter-spacing: -.025em;
+    }
+
+    .prompt {
+      margin-bottom: 26px;
+      color: var(--muted);
+      line-height: 1.62;
+      white-space: pre-line;
+    }
+
+    .answers {
+      display: grid;
+      gap: 12px;
+    }
+
+    .answer {
+      width: 100%;
+      padding: 18px 20px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      text-align: left;
+      color: var(--ink);
+      background: white;
+      cursor: pointer;
+      line-height: 1.48;
+      transition: transform .15s ease, border-color .15s ease, background .15s ease;
+    }
+
+    .answer:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: var(--blue);
+      background: #f5fbfc;
+    }
+
+    .answer strong {
+      display: inline-grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      margin-right: 10px;
+      border-radius: 9px;
+      color: white;
+      background: var(--navy);
+    }
+
+    .answer.correct {
+      border-color: var(--green);
+      background: #eaf8f0;
+    }
+
+    .answer.wrong {
+      border-color: var(--red);
+      background: #fff0f0;
+    }
+
+    .answer:disabled { cursor: default; }
+
+    .feedback {
+      min-height: 28px;
+      margin: 20px 0 0;
+      font-weight: 800;
+    }
+
+    .feedback.ok { color: var(--green); }
+    .feedback.no { color: var(--red); }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 18px;
+    }
+
+    .primary, .secondary {
+      border: 0;
+      border-radius: 13px;
+      padding: 13px 18px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .primary {
+      color: white;
+      background: var(--navy);
+    }
+
+    .secondary {
+      color: var(--navy);
+      background: #e8eeed;
+    }
+
+    .primary[hidden] { display: none; }
+
+    .start, .result { text-align: center; padding: 30px 0; }
+    .start p, .result p { max-width: 650px; margin-left: auto; margin-right: auto; color: var(--muted); line-height: 1.65; }
+
+    .score {
+      display: grid;
+      place-items: center;
+      width: 150px;
+      height: 150px;
+      margin: 26px auto;
+      border: 10px solid #dce8e6;
+      border-top-color: var(--orange);
+      border-right-color: var(--blue);
+      border-radius: 50%;
+      font-size: 2rem;
+      font-weight: 900;
+    }
+
+    .hidden { display: none; }
+
+    @media (max-width: 600px) {
+      .shell { width: min(100% - 20px, 960px); padding-top: 16px; }
+      header { align-items: flex-start; }
+      .pill { font-size: .78rem; }
+      .panel { border-radius: 20px; }
+      .content { padding: 24px 18px; }
+      .answer { padding: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand">
+        <div class="mark">SŠ</div>
+        <div>
+          <h1>Kviz strojništvo</h1>
+          <p class="subtitle">Izpitni listki 1–35</p>
+        </div>
+      </div>
+      <div class="pill" id="scorePill">105 vprašanj</div>
+    </header>
+
+    <section class="panel">
+      <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="content">
+        <div id="startView" class="start">
+          <h2>Preveri znanje iz strojništva</h2>
+          <p>Vprašanja so vedno v enakem vrstnem redu kot v izpitnih listkih. Pri vsakem vprašanju se položaj treh odgovorov naključno premeša.</p>
+          <button class="primary" id="startBtn">Začni kviz</button>
+        </div>
+
+        <div id="quizView" class="hidden">
+          <div class="meta">
+            <span class="ticket" id="ticketLabel"></span>
+            <span id="counter"></span>
+          </div>
+          <h2 class="question" id="question"></h2>
+          <p class="prompt" id="prompt"></p>
+          <div class="answers" id="answers"></div>
+          <p class="feedback" id="feedback"></p>
+          <div class="actions">
+            <button class="primary" id="nextBtn" hidden>Naslednje vprašanje</button>
+          </div>
+        </div>
+
+        <div id="resultView" class="result hidden">
+          <h2>Kviz je končan</h2>
+          <div class="score" id="finalScore"></div>
+          <p id="resultText"></p>
+          <button class="secondary" id="restartBtn">Ponovi kviz</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const tickets = [
+      [
+        ["Sile s skupnim prijemališčem", "Kdaj govorimo o takem sistemu sil? Kako silo predstavimo in definiramo? Kako dobimo rezultanto s paralelogramom sil?", "Sile imajo nosilke, ki se sekajo v isti točki. Silo predstavimo z usmerjeno daljico; določajo jo velikost, smer, usmerjenost in prijemališče. Rezultanta dveh sil je diagonala paralelograma, zgrajenega na obeh silah."],
+        ["Toplota in uparjalna toplota", "Kaj je toplota, od česa je odvisna, kaj je specifična uparjalna toplota in kaj pravi prvi zakon termodinamike?", "Toplota je energija, ki prehaja zaradi temperaturne razlike; Q = m·c·ΔT. Specifična uparjalna toplota je energija za uparitev 1 kg snovi pri stalni temperaturi. Prvi zakon: dovedena toplota se porabi za spremembo notranje energije in delo, Q = ΔU + W."],
+        ["Osnovne enote SI", "Naštej osnovne količine in enote ter enoti za silo in delo.", "Osnovne enote so meter (m), kilogram (kg), sekunda (s), amper (A), kelvin (K), mol (mol) in kandela (cd). Enota sile je newton (N), dela pa joule (J)."]
+      ],
+      [
+        ["Vijaki", "Kaj je bistveni del vijaka, kako vijake razvrščamo, kako so obremenjeni in kaj vsebuje vijak s šestrobo glavo?", "Bistveni del je navoj; vijake razvrščamo po namenu, obliki glave, stebla in navoja. Najpogosteje so obremenjeni natezno, strižno ali kombinirano. Vijak s šestrobo glavo ima glavo, steblo, navoj in iztek navoja."],
+        ["Volumsko delo", "Kaj je delo, kako ga prikažemo ter kaj pomenita volumsko in tehnično delo?", "Delo je prenos energije zaradi delovanja sile na poti. Volumsko delo plina je površina pod krivuljo v p-V diagramu: W = ∫p dV, pri stalnem tlaku W = p(V2−V1). Tehnično delo se uporablja pri pretočnih strojih in je povezano z −∫V dp."],
+        ["Merilni pripomočki", "Navedi tri merilne pripomočke in njihovo točnost. Kaj sta nonij in merilna kladica?", "Merilni trak ali ravnilo meri približno na 1 mm, pomično merilo na 0,1–0,02 mm, mikrometer navadno na 0,01 mm. Nonij je pomožna skala za natančnejše odčitavanje. Merilne kladice so zelo natančni etaloni dolžine za nastavljanje in kontrolo meril."],
+      ],
+      [
+        ["Strig", "Predstavi strižno obremenitev, enačbo za čisti strig in povezavo med strižno ter natezno trdnostjo.", "Pri strigu nasprotno usmerjeni sili delujeta vzporedno s prerezom. Strižna napetost je τ = F/A, pogoj dimenzioniranja τ ≤ τdop. Za jeklo je strižna trdnost približno 0,6 do 0,8 natezne trdnosti."],
+        ["Tehnično delo", "Kaj je tehnično delo, kako ga prikažemo in kako se razlikuje od volumskega dela?", "Tehnično delo se pojavlja pri stacionarnem toku v napravah in je wt = −∫v dp; grafično ga predstavlja ustrezna površina v p-v diagramu. Volumsko delo je ∫p dv. Pri stalnem volumnu je volumsko delo nič."],
+        ["Rezalni materiali", "Katere lastnosti imajo rezalni materiali, kaj so karbidne trdnine in kaj pomeni obstojnost orodja?", "Želimo veliko trdoto, žilavost, obrabno in toplotno obstojnost. Karbidne trdnine so sintrani karbidi, navadno WC s kobaltnim vezivom, za rezalne ploščice. Obstojnost je čas učinkovitega rezanja do dovoljene obrabe; povečamo jo s pravilnimi režimi, hlajenjem in primerno prevleko."],
+      ],
+      [
+        ["Ležaji", "Kako delimo ležaje, kateri so deli kotalnega ležaja ter kaj pomenita prosti in vpeti ležaj?", "Ležaje delimo predvsem na drsne in kotalne ter po smeri sile na radialne, aksialne in kombinirane. Kotalni ležaj sestavljajo notranji in zunanji obroč, kotalni elementi in kletka. Vpeti ležaj določa gred osno, prosti pa dopušča vzdolžni pomik zaradi raztezanja."],
+        ["Izobarna preobrazba", "Opiši izobaro in njen prikaz v p-V ter T-S diagramu.", "Pri izobarni preobrazbi je tlak stalen, p = konst., prostornina idealnega plina pa je sorazmerna absolutni temperaturi, V/T = konst. V p-V diagramu je vodoravna črta; v T-S diagramu temperatura in entropija pri segrevanju naraščata."],
+        ["Rezalni materiali in hlajenje", "Navedi vrste rezalnih materialov, zahteve zanje in vlogo hladilno-mazalnih sredstev.", "Uporabljamo hitrorezna jekla, karbidne trdnine, keramiko, CBN in diamant. Material mora ohraniti trdoto pri visoki temperaturi, biti obrabno obstojen in dovolj žilav. Hladilno-mazalna sredstva odvajajo toploto, zmanjšujejo trenje in obrabo ter izpirajo odrezke."],
+      ],
+      [
+        ["Ravnotežje sil", "Predstavi silo, ravnotežni par in pogoje ravnotežja sil s skupnim prijemališčem.", "Silo določajo velikost, smer, usmerjenost in prijemališče. Ravnotežni sili sta enako veliki, nasprotno usmerjeni in na isti nosilki. Za ravnotežje sil v ravnini velja ΣFx = 0 in ΣFy = 0, zato je rezultanta nič."],
+        ["Izohrna preobrazba", "Opiši izohoro in njen prikaz v p-V ter T-S diagramu.", "Pri izohori je prostornina stalna, V = konst., zato velja p/T = konst. Volumsko delo je nič. V p-V diagramu je navpična črta, v T-S diagramu pa pri segrevanju naraščata temperatura in entropija."],
+        ["Osnovni postopki strojne obdelave", "Naštej postopke, loči odrezovanje od odnašanja in pojasni obdelovalnost.", "Med postopke sodijo struženje, rezkanje, vrtanje in brušenje. Pri odrezovanju nastaja geometrijsko določen ali nedoločen odrezek, pri odnašanju pa material odstranjujejo električni, kemični ali curkovni pojavi. Obdelovalnost je odvisna od materiala, mikrostrukture, trdote, orodja, režimov in hlajenja."],
+      ],
+      [
+        ["Trdnost", "Kako je definirana napetost in kaj pomenijo homogenost, izotropnost ter anizotropnost?", "Napetost je notranja sila na enoto prereza, σ = F/A, enota Pa oziroma N/mm². Homogen material ima enake lastnosti v vseh točkah. Izotropen material ima enake lastnosti v vseh smereh, anizotropen pa smerno odvisne."],
+        ["Izotermna preobrazba", "Opiši izotermo in njen prikaz v p-V ter T-S diagramu.", "Pri izotermi je temperatura stalna, T = konst., za idealni plin velja pV = konst. V p-V diagramu je hiperbola, v T-S diagramu vodoravna črta. Sprememba notranje energije idealnega plina je nič, zato je Q = W."],
+        ["Vrste struženj", "Naštej vrste struženja, glavne dele stružnice, pomen linete in pogosta orodja.", "Poznamo vzdolžno, prečno, stožčasto, profilno in navojno struženje. Stružnica ima posteljo, vretenjak, suport, menjalnik in konjiček. Lineta podpira dolge vitke obdelovance. Uporabljamo zunanje, notranje, odrezovalne in navojne nože."],
+      ],
+      [
+        ["Prestavno razmerje", "Kako določimo prestavno razmerje zobniškega gonila in kakšna je povezava moči, navora ter vrtljajev?", "Za par zobnikov je i = n1/n2 = z2/z1; pri več stopnjah se posamezna razmerja množijo. Prestava spreminja vrtilno hitrost in navor. Moč je P = M·ω; ob zanemarjenih izgubah manjši vrtljaji pomenijo večji navor."],
+        ["Izentropna preobrazba", "Opiši izentropo in njen prikaz v diagramih.", "Izentropna preobrazba je idealno adiabatna in reverzibilna, zato je s = konst. Za idealni plin veljata pV^κ = konst. in TV^(κ−1) = konst. V T-S diagramu je navpična črta, v p-V pa strmejša krivulja od izoterme."],
+        ["CNC stružnice", "Kateri so glavni deli CNC stružnice, kako se razlikuje od univerzalne in kakšna so gibanja?", "CNC stružnica ima posteljo, glavno vreteno, vpenjalo, revolversko glavo, pogone osi in krmilje. Premike vodi program, zato omogoča avtomatsko in ponovljivo delo. Glavno gibanje opravlja vrteči se obdelovanec, podajalno pa orodje po oseh."],
+      ],
+      [
+        ["Uklon", "Kdaj nastopi uklon, kako vpetje vpliva na uklonsko dolžino in kaj je vitkost?", "Uklon ogroža dolge vitke palice, tlačno obremenjene v osi. Uklonska dolžina je l₀ = βl in je odvisna od načina vpetja. Vitkost je λ = l₀/i, kjer je i vztrajnostni polmer prereza."],
+        ["Plinski krožni procesi", "Opiši desni krožni proces, izkoristek in proces z največjim možnim izkoristkom.", "Desni krožni proces pretvarja del dovedene toplote v delo, preostanek pa odda hladnemu viru. Izkoristek je η = W/Qd = 1 − Qo/Qd in je odvisen predvsem od temperatur virov. Največji teoretični izkoristek ima reverzibilni Carnotov proces."],
+        ["Pomična merila", "Opiši pomična merila, nonij, točnost in izvedbe.", "Pomično merilo meri zunanje, notranje in globinske mere. Nonij primerja razdelke glavne in pomožne skale; običajne ločljivosti so 0,1, 0,05 ali 0,02 mm. Izvedbe so analogne z nonijem, številčne z uro in digitalne."],
+      ],
+      [
+        ["Hookov zakon", "Opiši natezni preizkus, Hookov zakon in območje njegove uporabe.", "V elastičnem območju je napetost sorazmerna relativnemu raztezku: σ = E·ε. E je modul elastičnosti. Zakon velja do meje proporcionalnosti oziroma približno v linearnem elastičnem delu nateznega diagrama."],
+        ["Ottov proces", "Opiši idealni Ottov krožni proces in dejavnike njegovega izkoristka.", "Ottov proces sestavljata dve izentropi in dve izohori. Toplota se dovaja in odvaja pri stalni prostornini. Njegov idealni izkoristek predvsem narašča s kompresijskim razmerjem in je odvisen od razmerja specifičnih toplot κ."],
+        ["Vijačna merila", "Opiši mikrometer, njegovo točnost, kontrolo in izvedbe.", "Mikrometer pretvarja zasuk natančnega vijaka v vzdolžni pomik, običajno bere na 0,01 mm ali natančneje. Kontroliramo ga z ničelno lego in merilnimi kladicami. Poznamo zunanje, notranje, globinske, cevne in druge namenske izvedbe."],
+      ],
+      [
+        ["Zveze pesta z gredjo", "Primerjaj moznike in zagozde ter njihove obremenitve.", "Moznik prenaša vrtilni moment predvsem z bočnim tlakom in strigom ter praviloma ne povzroča radialnega razmika. Zagozda ima naklon, zato zvezo tudi radialno stisne, vendar lahko povzroči ekscentričnost. Moznik je primernejši za natančno centriranje, zagozda pa omogoča trdno zagozditev."],
+        ["Dieslov proces", "Opiši idealni Dieslov proces in dejavnike izkoristka.", "Dieslov proces sestavljajo izentropna kompresija, izobaren dovod toplote, izentropna ekspanzija in izohoren odvod toplote. Izkoristek je odvisen od kompresijskega in odreznega razmerja ter κ; večje kompresijsko razmerje ga praviloma poveča."],
+        ["Fine obdelave", "Naštej fine obdelave, opiši eno in njihove značilnosti.", "Fine obdelave so brušenje, honanje, lepanje, superfiniš in poliranje. Pri honanju abrazivni kamni izvajajo vrtilno in povratno gibanje ter izboljšajo obliko in hrapavost izvrtine. Zanje so značilni majhni dodatki, velika natančnost in zelo dobra površina."],
+      ],
+      [
+        ["Vzmeti", "Definiraj vzmetno konstanto, karakteristiko in navedi vrste vzmeti.", "Vzmetna konstanta je k = F/f in ima enoto N/mm ali N/m. Karakteristika F-f je lahko linearna, progresivna ali degresivna. Poznamo vijačne tlačne in natezne, torzijske, listnate, krožnikaste in spiralne vzmeti."],
+        ["Mokra para", "Opiši stanja pri uparjanju ter razliko med mokro in suho paro.", "Pri segrevanju si sledijo podhlajena kapljevina, vrela kapljevina, mokra para, suha nasičena para in pregreta para. Mokra para je zmes kapljevine in pare z 0 < x < 1, suha nasičena para pa ne vsebuje kapljic in ima x = 1."],
+        ["Značilnosti odrezovanja", "Primerjaj odrezovanje in odnašanje, kote orodja ter glavna gibanja.", "Odrezovanje material ločuje z rezalnim robom, odnašanje pa z električno, kemično ali curkovno energijo. Osnovni koti klina so cepilni γ, prosti α in kot klina β. Pri struženju glavno gibanje opravlja obdelovanec, pri rezkanju, vrtanju in brušenju pa praviloma orodje."],
+      ],
+      [
+        ["Natezna obremenitev", "Kako izračunamo napetost in raztezek ter kako vpliva lastna teža?", "Natezna napetost je σ = F/A. Relativni raztezek je ε = Δl/l, v elastičnem območju pa Δl = F·l/(E·A). Lastna teža povzroča vzdolž elementa spremenljivo osno silo, največjo pri zgornjem prerezu viseče palice."],
+        ["Vrela kapljevina", "Opiši stanja uparjanja in razliko med vrelo kapljevino ter mokro paro.", "Vrela oziroma nasičena kapljevina je pri temperaturi nasičenja tik pred začetkom uparjanja in ima x = 0. Mokra para je dvofazna zmes kapljevine in pare, za katero velja 0 < x < 1. Temperatura nasičenja je določena s tlakom."],
+        ["Rezkanje", "Opiši postopek, načine in orodja za rezkanje.", "Pri rezkanju večrezilno vrteče se orodje opravlja glavno gibanje, obdelovanec ali orodje pa podajalno. Poznamo obodno in čelno ter protismerno in istosmerno rezkanje. Orodja so valjasta, čelna, steblasta, kolutna, kotna in profilna rezkala."],
+      ],
+      [
+        ["Sorniki in zatiči", "Pojasni namen, ujeme, obremenitve in dimenzioniranje sornikov ter zatičev.", "Sornik gibljivo povezuje dele in ima navadno ohlapnejši ujem, zatič pa dele natančno pozicionira ali varuje ter je pogosto tesno vstavljen. Oba sta obremenjena predvsem na strig in bočni tlak; preverimo strižno napetost ter površinski tlak."],
+        ["Pregreta para", "Opiši stanja uparjanja in razliko med pregreto ter mokro paro.", "Pregreta para ima pri danem tlaku temperaturo nad temperaturo nasičenja in je enofazna. Mokra para je zmes kapljevine in pare v območju nasičenja. Med njima je stanje suhe nasičene pare."],
+        ["Istosmerno in protismerno rezkanje", "Primerjaj obe vrsti rezkanja in smer rezalnih sil.", "Pri istosmernem rezkanju sta podajalna in rezalna hitrost na mestu reza enako usmerjeni; površina je boljša, a stroj mora biti brez zračnosti. Pri protismernem sta nasprotni; postopek je stabilnejši na starejših strojih, vendar bolj drgne in dviguje obdelovanec."],
+      ],
+      [
+        ["Statični moment sile", "Definiraj moment sile in izračun za silo F = 100 N pri α = 30° v točki A(2,4).", "Moment glede na izhodišče je M = x·Fy − y·Fx. Za Fx = 100 cos30° in Fy = 100 sin30° dobimo M = 2·50 − 4·86,6 ≈ −246,4 N·m, če sta koordinati podani v metrih; negativni predznak pomeni smer urinega kazalca."],
+        ["Pare", "Kaj prikazuje izobara uparjanja, kaj je suhost pare in od česa je odvisna temperatura uparjanja?", "Suhost x je masni delež pare v mokri pari: x = mpare/mskupaj. Stanja so podhlajena in vrela kapljevina, mokra para, suha nasičena ter pregreta para. Temperatura uparjanja čiste snovi je določena s tlakom."],
+        ["Obdelava izvrtin", "Primerjaj postopke, gibanja in vrste ujemov pri obdelavi izvrtin.", "Izvrtine izdelujemo ali izboljšujemo z vrtanjem, povrtavanjem, grezenjem, izstruževanjem, brušenjem in honanjem. Pri vrtanju orodje navadno vrti in se osno podaja. Ujem je lahko ohlapen, prehoden ali tesen."],
+      ],
+      [
+        ["Trenje", "Opiši vrste trenja, dejavnike tornega koeficienta in izračun pri kotu 32°.", "Poznamo trenje mirovanja in gibanja, drsno in kotalno ter suho, mejno in tekočinsko. Koeficient je odvisen od para materialov, površine, mazanja in razmer. Na klancu ob začetku drsenja velja μ = tan α, zato je μ = tan32° ≈ 0,625."],
+        ["Rankinov proces", "Opiši Rankinov proces, izkoristek in možnosti izboljšave.", "Osnovni Rankinov proces sestavljajo črpanje kapljevine, segrevanje in uparjanje v kotlu, ekspanzija pare v turbini ter kondenzacija. Izkoristek povečamo z višjim tlakom in temperaturo pare, nižjim tlakom kondenzacije, pregrevanjem, vmesnim pregrevanjem in regeneracijo."],
+        ["Odrezavanje", "Navedi dele stružnice, opiši vrtanje ter primerjaj odrezovanje in preoblikovanje.", "Univerzalna stružnica ima posteljo, vretenjak, menjalnik, suport in konjiček. Pri vrtanju vrteči se sveder prodira v material; za izboljšanje izvrtin uporabljamo grezila in povrtala. Odrezovanje material odstranjuje, preoblikovanje pa mu trajno spremeni obliko brez odvzemanja."],
+      ],
+      [
+        ["Upogib", "Predstavi upogib, enačbo za dimenzioniranje in potek izbire elementa.", "Pri upogibu prečne sile povzročijo upogibni moment. Največja normalna napetost je σ = M/W in mora biti ≤ σdop. Določimo obremenitve in momente, izračunamo potreben odpornostni moment W, izberemo prerez ter preverimo napetost in poves."],
+        ["Hladilni parni proces", "Razloži hladilni proces, hladivo, T-S potek in temperaturo uparjanja.", "Hladilni stroj z delom prenaša toploto iz hladnejšega v toplejše okolje. Hladivo v uparjalniku izpareva, kompresor ga stisne, v kondenzatorju odda toploto, dušilni ventil pa zniža tlak. Temperatura uparjanja je odvisna od tlaka hladiva."],
+        ["Toplotna obdelava", "Kaj so toplotne obdelave, katere poznamo in kako vplivajo legirni elementi?", "Toplotne obdelave s kontroliranim segrevanjem in ohlajanjem spreminjajo mikrostrukturo ter lastnosti. Mednje sodijo žarjenje, normaliziranje, kaljenje, popuščanje in poboljšanje. Legirni elementi spreminjajo kaljivost, kritične temperature in nastale faze."],
+      ],
+      [
+        ["Kotalni ležaji", "Navedi dele, značilne mere in potek dimenzioniranja kotalnega ležaja.", "Ležaj sestavljajo notranji in zunanji obroč, kotalni elementi, kletka in po potrebi tesnila. Značilne mere so notranji premer d, zunanji D in širina B. Izberemo vrsto, določimo ekvivalentno obremenitev, zahtevano življenjsko dobo in nosilnost ter preverimo vrtljaje in vgradnjo."],
+        ["Toplotna črpalka", "Opiši parni proces toplotne črpalke in temperaturo kondenzacije.", "Toplotna črpalka uporablja uparjalnik, kompresor, kondenzator in dušilni element. V uparjalniku sprejme toploto okolice, v kondenzatorju pa jo pri višji temperaturi odda ogrevalnemu sistemu. Temperatura kondenzacije je vezana na tlak ter zahtevano temperaturo ponora."],
+        ["Kaljenje", "Opiši postopek, faze in nastanek martenzita.", "Jeklo segrejemo v avstenitno območje, ga dovolj dolgo držimo in hitro ohladimo v vodi, olju, polimeru ali plinu. Pri dovolj hitrem ohlajanju se avstenit difuzijsko ne razgradi, temveč nastane trd in krhek martenzit. Po kaljenju navadno sledi popuščanje."],
+      ],
+      [
+        ["Paličja", "Opiši čisto paličje, statično stabilnost in določanje sil v palicah.", "Čisto paličje je sestavljeno iz ravnih palic, členkasto povezanih v vozliščih, obremenitve pa delujejo v vozliščih; osnovna stabilna oblika je trikotnik. Za ravninsko enostavno paličje pogosto velja m + r = 2j. Sile določamo z metodo vozlišč ali Ritterjevo metodo prerezov."],
+        ["Prevod toplote", "Kaj je prevod toplote, kako ga izračunamo in kako obravnavamo večplastno steno?", "Prevod je prenos toplote zaradi temperaturnega gradienta brez makroskopskega toka snovi. Za ravno steno velja Q̇ = λAΔT/L. Pri večplastni steni se toplotni upori plasti L/(λA) in prestopni upori seštevajo."],
+        ["Poboljšanje", "Opiši poboljšanje, razliko med kaljenjem in popuščanjem ter dosežene lastnosti.", "Poboljšanje je kaljenje in nato visoko popuščanje. Kaljenje poveča trdoto z nastankom martenzita, popuščanje pa zmanjša krhkost in notranje napetosti. Dobimo ugodno kombinacijo trdnosti, žilavosti in odpornosti proti utrujanju."],
+      ],
+      [
+        ["Podpore, reakcije in nosilci", "Kaj so podpore, katere osnovne vrste poznamo in kakšen je pogoj statične določenosti?", "Podpore omejujejo gibanje in na nosilec prenašajo reakcije. Pomična podpora ima eno reakcijo, nepomična členkasta dve, vpetje pa dve sili in moment v ravnini. Statično določen sistem ima toliko neodvisnih neznank, kot je neodvisnih enačb ravnotežja."],
+        ["Vlažnost zraka", "Definiraj absolutno in relativno vlažnost ter rosišče.", "Absolutna vlažnost podaja maso vodne pare na prostornino zraka. Relativna vlažnost je razmerje med dejansko in nasičeno vsebnostjo oziroma delnim tlakom pare pri isti temperaturi. Rosišče je temperatura, pri kateri zrak ob ohlajanju doseže nasičenje in se začne kondenzacija."],
+        ["Spajanje", "Naštej postopke, primerjaj MIG, MAG in TIG ter razstavljive in nerazstavljive zveze.", "Spajamo z vijačenjem, kovičenjem, varjenjem, lotanjem in lepljenjem. MIG uporablja taljivo žico in inerten plin, MAG aktivni plin, TIG pa netaljivo volframovo elektrodo in inerten plin. Vijačne zveze so razstavljive, varjene, lotane, lepljene in kovičene večinoma nerazstavljive."],
+      ],
+      [
+        ["Vztrajnostni in odpornostni moment", "Od česa sta odvisna, kje sta pomembna in kaj omogoča Steinerjevo pravilo?", "Geometrijski vztrajnostni moment I je odvisen od oblike, mer in izbrane osi; odpornostni moment je W = I/e. Pomembna sta pri upogibu in uklonu. Steinerjevo pravilo I = Ic + A·a² prenese moment s težiščne osi na vzporedno os."],
+        ["Sončna energija", "Razvrsti vire energije, navedi alternativne vire, varčevanje in izrabo sonca.", "Viri so obnovljivi in neobnovljivi. Med alternativne obnovljive sodijo sonce, veter, voda, biomasa, geotermalna energija in morje. Energijo varčujemo z učinkovito rabo, izolacijo in zmanjšanjem izgub. Sonce izkoriščamo s fotovoltaiko, sončnimi kolektorji in pasivno arhitekturo."],
+        ["Trdota", "Definiraj trdoto, opiši preizkus in navedi primere pomembne uporabe.", "Trdota je odpornost materiala proti vtiskovanju, razenju ali obrabi. Pri Brinellu vtisnemo kroglico in iz premera odtisa določimo HB; pri Vickersu diamantno piramido in HV. Pomembna je pri zobnikih, ležajnih površinah, rezalnih orodjih in vodilih."],
+      ],
+      [
+        ["Ritterjeva metoda", "Opiši oblike paličij, notranjo statično določenost in reševanje z Ritterjevo metodo.", "Paličja gradimo iz trikotnih polj, ker so geometrijsko stabilna in lahka. Za ravninsko notranje statično določeno paličje velja m = 2j − 3. Pri Ritterjevi metodi prerežemo največ tri neznane palice, obravnavamo ravnotežje enega dela in uporabimo vsote momentov ter sil."],
+        ["Prostornina in pretok", "Katere enote prostornine poznamo, kako definiramo gostoto ter volumski in masni pretok?", "Prostornino izražamo v m³, dm³ oziroma litrih in cm³. Gostota je ρ = m/V. Volumski pretok je Q = dV/dt = A·v, masni pa ṁ = ρQ. Pri stacionarnem toku skozi zaprt vod je masni pretok stalen, volumski pa se pri spremenljivi gostoti lahko spremeni."],
+        ["Kvaliteta površin", "Opiši osnovni simbol in pomen odprte, zaprte kljukice ter kroga.", "Osnovni simbol po ISO označuje zahteve za teksturo površine in lahko vsebuje parameter hrapavosti, postopek, dodatek ter smer brazd. Dodana črtica pomeni, da je odvzem materiala zahtevan, krog pa, da odvzem materiala ni dovoljen; osnovni odprti simbol postopka ne določa."],
+      ],
+      [
+        ["Dimenzioniranje na uklon", "Pojasni pomen vitkosti, področji Tetmajerja in Eulerja ter dimenzioniranje po Eulerju.", "Vitkost λ = l₀/i kaže nevarnost uklona. Euler velja za velike vitkosti v elastičnem območju nad mejno vitkostjo, Tetmajerjeve empirične enačbe pa za srednje vitkosti. Po Eulerju izračunamo Fkr = π²EI/l₀² in z varnostjo zagotovimo F < Fkr/n."],
+        ["Termodinamske veličine stanja", "Navedi tri osnovne veličine, enote in enačbo, ki jih povezuje.", "Osnovne veličine so tlak p [Pa], specifična prostornina v [m³/kg] oziroma volumen V [m³] in absolutna temperatura T [K]. Za idealni plin velja pV = mRT oziroma pv = RT, kjer je R specifična plinska konstanta."],
+        ["Tolerance", "Kaj so tolerance, kako jih zapisujemo po ISO ter neposredno in posredno?", "Toleranca je dovoljena razlika med največjo in najmanjšo mero. Proste mere imajo splošne tolerance, določene na risbi ali s standardom. ISO zapis je npr. 40 H7 oziroma 40 g6; neposredni zapis poda mejna odstopka ob meri, posredni pa tolerančno polje s črko in kakovostnim razredom."],
+      ],
+      [
+        ["Sistem sil brez skupnega prijemališča", "Kdaj govorimo o njem, kateri so pogoji ravnotežja in kako določimo rezultanto?", "Nosilke sil se ne sekajo vse v eni točki. Za ravninsko ravnotežje velja ΣFx = 0, ΣFy = 0 in ΣM = 0. Rezultantno silo dobimo z vektorsko vsoto sil, njeno lego pa določimo iz enakosti momenta rezultante in vsote momentov vseh sil."],
+        ["Energija morja", "Razvrsti vire, navedi alternativne vire, varčevanje in načine izrabe morja.", "Obnovljivi viri vključujejo sonce, veter, vodo, biomaso, geotermalno energijo in morje. Energijo morja izkoriščamo s plimovanjem, valovanjem, morskimi tokovi ter razlikami temperatur ali slanosti. Varčevanje pomeni zmanjšanje potreb in izgub ter učinkovitejše naprave."],
+        ["Odstopki in ujemi", "Pojasni primer Ø70g6, razliko med G6 in g6 ter vrste ujemov.", "Pri Ø70g6 je 70 mm imenska mera, mala črka g pa označuje tolerančno polje gredi pod ničelno črto; mejni meri dobimo iz ISO odstopkov. Velika G velja za luknjo, mala g za gred. Ujem je lahko ohlapen, prehoden ali tesen glede na medsebojno lego tolerančnih polj."],
+      ],
+      [
+        ["Osi", "Čemu služijo osi, kako jih delimo, kako so obremenjene in kako jih dimenzioniramo?", "Osi nosijo vrteče se dele, same pa navadno ne prenašajo vrtilnega momenta. Lahko mirujejo ali se vrtijo. Obremenjene so predvsem na upogib in strig; iz sil določimo upogibne momente, potreben odpornostni moment in premer ter preverimo napetost in poves."],
+        ["Toplota", "Kaj je toplota, specifična toplota, mešalno pravilo in ničti zakon termodinamike?", "Toplota je energija v prehodu zaradi temperaturne razlike, Q = m·c·ΔT. Specifična toplota je toplota za segretje 1 kg snovi za 1 K. Pri izoliranem mešanju je oddana toplota enaka prejeti. Ničti zakon pravi: telesi, ki sta vsako v toplotnem ravnotežju s tretjim, sta v ravnotežju tudi med seboj."],
+        ["Preoblikovanje", "Definiraj preoblikovanje, preoblikovalnost in navedi postopke.", "Preoblikovanje trajno spremeni obliko s plastično deformacijo brez namernega odvzema materiala. Preoblikovalnost je sposobnost materiala za deformacijo brez porušitve in je odvisna od materiala, temperature, napetostnega stanja in hitrosti. Postopki so kovanje, valjanje, vlečenje, iztiskavanje, upogibanje in globoki vlek."],
+      ],
+      [
+        ["Vijačne zveze", "Opiši značilnosti, vrste navojev in zavarovanje proti odvitju.", "Vijačne zveze so razstavljive, standardizirane in lahko ustvarijo prednapetje. Poznamo metrični trikotni navoj za spajanje ter trapezni, žagasti in okrogli navoj za gibanje ali posebne namene. Proti odvitju jih varujemo s protimatico, razcepko, varovalno podložko, lepilom ali oblikovno zaporo."],
+        ["Geotermalna energija", "Razvrsti vire, navedi alternativne vire, varčevanje in izrabo geotermalne energije.", "Geotermalna energija je obnovljiva toplota Zemljine notranjosti. Uporabljamo jo neposredno za ogrevanje, s toplotnimi črpalkami in pri dovolj visokih temperaturah za proizvodnjo elektrike. Smotrna raba vključuje dobro izolacijo, učinkovite sisteme in zmanjšanje izgub."],
+        ["Globoki vlek", "Kaj je globoki vlek, kateri so deli, surovci in izdelki?", "Pri globokem vleku pestič potisne pločevinski surovec skozi matrico, držalo pločevine pa omejuje gubanje. Surovec je navadno ploščica oziroma rondela. Postopek izdeluje votle tankostenske dele, kot so lončki, posode, pločevinke, korita in deli avtomobilskih karoserij."],
+      ],
+      [
+        ["Drsni ležaji", "Navedi prednosti, slabosti, vrste trenja in dimenzioniranje radialnega ležaja.", "Drsni ležaji so tihi, primerni za velike obremenitve in deljene izvedbe, vendar zahtevajo dobro mazanje ter imajo večje zagonsko trenje. Trenje je lahko suho, mejno, mešano ali tekočinsko. Radialni ležaj preverimo s povprečnim tlakom p = F/(d·l), pogosto tudi s produktom p·v."],
+        ["Vodna energija", "Razvrsti vire, navedi alternativne vire, varčevanje in izrabo vode.", "Vodna energija je obnovljiva potencialna in kinetična energija vode. Hidroelektrarne jo s turbinami in generatorji pretvarjajo v elektriko; poznamo akumulacijske, pretočne in črpalne. Učinkovita raba energije zmanjšuje potrebe in izgube."],
+        ["Kovanje", "Kaj je kovanje, kaj je izkovek, kaj je utopno kovanje in kakšne so lastnosti?", "Kovanje plastično preoblikuje material s tlačnimi udarci ali pritiskom, izdelek je izkovek. Pri utopnem kovanju material teče v gravuro dvodelnega orodja; tako izdelujemo npr. ojnice in ključe. Usmerjen tok vlaken in zgoščena struktura izboljšata trdnost ter žilavost."],
+      ],
+      [
+        ["Kovične zveze", "Opiši značilnosti in dimenzioniranje kovične zveze dveh pločevin.", "Kovična zveza je praviloma nerazstavljiva in primerna za pločevine ter materiale, ki jih težko varimo. Kovica gre skozi izvrtini, nato oblikujemo zapiralno glavo. Preverimo kovico na strig, stik kovice in pločevine na bočni tlak ter oslabljeno pločevino na nateg oziroma iztrg."],
+        ["Varčevanje z energijo", "Opiši varčevanje, načine prezračevanja, regeneracijo, rekuperacijo in ugodje.", "Energijo varčujemo z izolacijo, tesnjenjem, učinkovitim ogrevanjem in vračanjem toplote. Prezračevanje je naravno, mehansko ali hibridno. Rekuperator prenaša toploto skozi ločilno steno, regenerator pa jo začasno shrani v akumulacijski masi. Na ugodje vplivajo temperatura, vlažnost, hitrost zraka, sevanje, kakovost zraka, obleka in aktivnost."],
+        ["Nekonvencionalni postopki in fine obdelave", "Navedi nekonvencionalne in fine postopke ter opiši brušenje.", "Nekonvencionalni postopki odstranjujejo material brez klasičnega rezalnega klina, npr. EDM, laser, vodni curek, ultrazvok in kemijska obdelava. Fine obdelave z nevezanim abrazivom so lepanje in poliranje. Pri brušenju vezana abrazivna zrna v brusu odvzemajo zelo majhne odrezke in zagotavljajo natančnost."],
+      ],
+      [
+        ["Gredi", "Čemu služijo, kako so obremenjene, kako povežemo pesto in kako dimenzioniramo na torzijo?", "Gredi prenašajo vrtilni moment in nosijo vrteče dele, zato so obremenjene na torzijo, upogib in pogosto izmenično. Pesta povežemo z mozniki, zagozdami, utori, krčnimi ali stožčastimi zvezami. Za polno okroglo gred velja τmax = T/Wt = 16T/(πd³) ≤ τdop."],
+        ["Tehnično delo", "Kaj je delo, kako prikažemo tehnično delo in kako se razlikuje od volumskega?", "Delo je prenos energije. Volumsko delo zaprtega sistema je w = ∫p dv, tehnično delo v pretočnih napravah pa wt = −∫v dp. Grafično sta povezani s površinami v p-v diagramu; pri stalnem volumnu je volumsko delo enako nič."],
+        ["Honanje", "Opiši honanje, primerjavo z brušenjem in kontrolo površine.", "Pri honanju se abrazivni kamni vrtijo in nihajo vzdolž izvrtine, s čimer popravljajo obliko in ustvarijo križni vzorec. Odvzem je manjši in površina praviloma natančnejša kot pri običajnem brušenju. Kakovost kontroliramo z merjenjem mer, okroglosti, valjavosti in hrapavosti Ra/Rz."],
+      ],
+      [
+        ["Gonila", "Čemu služijo, katere vrste poznamo in kako določimo prestavno razmerje ter učinek i = 2?", "Gonila prenašajo gibanje in moč ter spreminjajo vrtljaje, navor ali smer. Poznamo zobniška, jermenska, verižna, torna in polžasta. Skupno prestavno razmerje več stopenj je produkt posameznih razmerij. Pri i = 2 se izhodni vrtljaji prepolovijo, idealni izhodni navor pa podvoji."],
+        ["Entropija", "Kaj je entropija, kako je toplota prikazana v T-S diagramu in kaj pravi drugi zakon?", "Entropija S je veličina stanja; za reverzibilen prenos velja dS = δQrev/T. V T-S diagramu je reverzibilno dovedena toplota Q = ∫T dS, pri izotermi Q = T(S2−S1). Drugi zakon določa smer procesov: entropija izoliranega sistema ne more upadati."],
+        ["Elektroerozija", "Opiši EDM, žično in potopno erozijo ter vlogo dielektrika.", "EDM odstranjuje električno prevoden material z nadzorovanimi iskrami med elektrodo in obdelovancem. Pri žični EDM je elektroda potujoča žica za rezanje kontur, pri potopni pa oblikovana elektroda vtisne negativ oblike. Dielektrik izolira do preboja, hladi in odnaša delce."],
+      ],
+      [
+        ["Temperaturno raztezanje", "Od česa je odvisen raztezek, kaj se zgodi pri preprečenem raztezanju in kako izračunamo napetost?", "Prosti raztezek je Δl = α·l·ΔT. Če je raztezanje popolnoma preprečeno, nastanejo temperaturne napetosti in možne deformacije ali poškodbe. V idealnem elastičnem primeru je σT = E·α·ΔT; predznak je odvisen od segrevanja ali ohlajanja in omejitve."],
+        ["Temperatura", "Navedi temperaturne lestvice in pojasni Gay-Lussacov zakon.", "Najpogostejše lestvice so Kelvinova, Celzijeva in Fahrenheitova. Velja T[K] = t[°C] + 273,15. Pri stalnem tlaku je prostornina določene količine idealnega plina sorazmerna absolutni temperaturi: V/T = konst."],
+        ["Osnovne enote SI", "Naštej osnovne količine in enote ter enoti za silo in delo.", "Osnovne enote so meter (m), kilogram (kg), sekunda (s), amper (A), kelvin (K), mol (mol) in kandela (cd). Sila se meri v newtonih, N = kg·m/s², delo pa v joulih, J = N·m."],
+      ],
+      [
+        ["Notranje sile in momenti", "Kaj so notranje veličine, kakšne smeri imajo in kako jih določimo?", "Ko nosilec miselno prerežemo, ravnotežje dela zagotavljajo notranja osna sila N, prečna sila V oziroma Q ter upogibni moment M, po potrebi tudi torzijski moment T. Določimo jih iz enačb ravnotežja odrezanega dela in jih prikažemo z diagrami vzdolž nosilca."],
+        ["Tlak", "Napiši enačbi za tlak in hidrostatični tlak ter opiši diagram.", "Tlak je normalna sila na površino, p = F/A. Hidrostatični nadtlak v globini h je p = ρgh, absolutni pa pabs = p0 + ρgh. V mirujoči tekočini tlak z globino linearno narašča, zato je diagram ob navpični steni trikoten."],
+        ["Obdelava z vodnim curkom", "Opiši WJ in AWJ ter primerjaj AWJ z žično elektroerozijo.", "Vodni curek z zelo visokim tlakom reže mehkejše materiale; abrazivni curek doda zrna in reže tudi kovine, kamen ter kompozite. AWJ nima toplotno vplivane cone in ni omejen na prevodne materiale, vendar je manj natančen in bolj stožčast. Žična EDM je zelo natančna, a počasnejša in deluje le na električno prevodne materiale."],
+      ],
+      [
+        ["Natezna obremenitev in premer palice", "Predstavi nateg, enačbo napetosti in izračun premera polne okrogle palice.", "Pri nategu osni sili vlečeta palico narazen. Napetost je σ = F/A. Za polno okroglo palico A = πd²/4, zato iz pogoja F/A ≤ σdop sledi d ≥ √(4F/(πσdop))."],
+        ["Moč", "Kako definiramo splošno, mehansko in električno moč?", "Moč je opravljeno delo oziroma prenesena energija na čas: P = W/t = dW/dt, enota watt. Pri premočrtnem gibanju P = F·v, pri vrtenju P = M·ω. Električna enosmerna moč je P = U·I."],
+        ["Merilni pripomočki", "Navedi tri merila in točnost ter razloži nonij in kladice.", "Ravnilo bere približno na 1 mm, pomično merilo navadno na 0,1 do 0,02 mm, mikrometer na 0,01 mm. Nonij je pomožna skala za dele osnovnega razdelka. Merilne kladice so sledljivi, zelo natančni etaloni dolžine za nastavljanje in preverjanje meril."],
+      ],
+      [
+        ["Steinerjevo pravilo", "Zapiši pravilo, pojasni seštevanje momentov in povezavo med I ter W.", "Za os, vzporedno težiščni, velja I = Ic + A·a². Pri sestavljenih prerezih vztrajnostne momente dodanih ploskev seštevamo, momente odprtin pa odštevamo. Odpornostni moment je W = I/emax in določa upogibno napetost σ = M/W."],
+        ["Potencialna energija", "Kaj je energija, kako jo delimo, kaj pravi ohranitev in kaj je potencialna energija?", "Energija je sposobnost opravljanja dela in nastopa kot kinetična, potencialna, notranja, električna, kemijska in druge oblike. V izoliranem sistemu se skupna energija ohranja. Gravitacijska potencialna energija je Ep = mgh in je odvisna od mase, težnega pospeška ter višinske razlike."],
+        ["Rezalni materiali", "Katere lastnosti imajo, kaj so karbidne trdnine in kako podaljšamo obstojnost?", "Rezalni material mora biti trd, obrabno in toplotno obstojen ter dovolj žilav. Karbidne trdnine so s prašno metalurgijo sintrani karbidi, pogosto WC-Co, za rezalne ploščice. Obstojnost izboljšajo ustrezna rezalna hitrost in podajanje, hlajenje, pravilna geometrija ter prevleke."],
+      ],
+      [
+        ["Poves nosilca", "Opiši poves konzole s silo, lego največjega momenta in napetosti pri T-profilu.", "Za konzolo dolžine l s silo F na prostem koncu je največji poves fmax = F·l³/(3EI). Največji upogibni moment je pri vpetju. Pri T-profilu težiščna nevtralna os ni na polovici višine, zato sta razdalji robov različni in po σ = M·y/I nastaneta različni robni napetosti."],
+        ["Kinetična energija", "Kaj je energija, kaj pravi ohranitev in od česa je odvisna kinetična energija?", "Energija je sposobnost opravljanja dela in se lahko pretvarja med oblikami, skupna energija izoliranega sistema pa se ohranja. Kinetična energija premočrtnega gibanja je Ek = 1/2·m·v²; pri vrtenju je Erot = 1/2·J·ω²."],
+        ["Osnovni postopki obdelave", "Naštej postopke, loči odrezovanje in odnašanje ter dejavnike obdelovalnosti.", "Osnovni postopki so struženje, rezkanje, vrtanje, brušenje in sorodni postopki. Odrezovanje uporablja rezalni rob in tvori odrezke, odnašanje pa npr. električne razelektritve, laser ali vodni curek. Obdelovalnost je odvisna od sestave, mikrostrukture in trdote materiala ter orodja, režimov in hlajenja."],
+      ],
+      [
+        ["Gredne vezi in sklopke", "Kaj so, kako jih delimo, kako prenašajo moment in katere so naloge sklopk?", "Gredne vezi povezujejo gredi oziroma pesto z gredjo in prenašajo vrtilni moment z oblikovnim, silnim ali tornim stikom. Sklopke so toge, izravnalne, elastične, vklopne in varnostne. Povezujejo ali ločujejo pogon, izravnavajo netočnosti, blažijo sunke in lahko varujejo pred preobremenitvijo."],
+        ["Prožnostna energija", "Kaj je energija, kaj pravi ohranitev in od česa je odvisna energija vzmeti?", "Energija je sposobnost opravljanja dela, pri pretvorbah pa se skupna energija izoliranega sistema ohranja. Prožnostna energija linearne vzmeti je E = 1/2·k·x² = 1/2·F·x in je odvisna od togosti ter kvadrata deformacije."],
+        ["Vijačna merila", "Opiši mikrometre, točnost, kontrolo in izvedbe.", "Vijačno merilo uporablja natančen vijak znanega koraka; običajna ločljivost je 0,01 mm. Pred merjenjem očistimo ploskve, preverimo ničlo in točnost kontroliramo z merilnimi kladicami ali etaloni. Poznamo zunanje, notranje, globinske in različne namenske mikrometre."],
+      ]
+    ];
+
+    const questions = tickets.flatMap((ticket, ticketIndex) =>
+      ticket.map((item, itemIndex) => ({
+        ticket: ticketIndex + 1,
+        number: itemIndex + 1,
+        title: item[0],
+        prompt: item[1],
+        correct: item[2]
+      }))
+    );
+
+    const byDomain = [
+      "mehanika konstrukcij", "termodinamika", "proizvodnja in merjenje"
+    ];
+
+    let current = 0;
+    let score = 0;
+    let locked = false;
+    let answersForRun = [];
+
+    const startView = document.getElementById("startView");
+    const quizView = document.getElementById("quizView");
+    const resultView = document.getElementById("resultView");
+    const questionEl = document.getElementById("question");
+    const promptEl = document.getElementById("prompt");
+    const answersEl = document.getElementById("answers");
+    const feedbackEl = document.getElementById("feedback");
+    const nextBtn = document.getElementById("nextBtn");
+    const ticketLabel = document.getElementById("ticketLabel");
+    const counter = document.getElementById("counter");
+    const progressBar = document.getElementById("progressBar");
+    const scorePill = document.getElementById("scorePill");
+
+    function shuffle(items) {
+      const copy = [...items];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildAnswers() {
+      return questions.map((q, index) => {
+        const domain = index % 3;
+        const candidates = questions.filter((other, otherIndex) =>
+          otherIndex !== index &&
+          otherIndex % 3 !== domain &&
+          other.correct !== q.correct
+        );
+        const wrong = shuffle(candidates).slice(0, 2).map(item => ({
+          text: item.correct,
+          correct: false
+        }));
+        return shuffle([{ text: q.correct, correct: true }, ...wrong]);
+      });
+    }
+
+    function startQuiz() {
+      current = 0;
+      score = 0;
+      locked = false;
+      answersForRun = buildAnswers();
+      startView.classList.add("hidden");
+      resultView.classList.add("hidden");
+      quizView.classList.remove("hidden");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      locked = false;
+      feedbackEl.textContent = "";
+      feedbackEl.className = "feedback";
+      nextBtn.hidden = true;
+      answersEl.innerHTML = "";
+
+      const q = questions[current];
+      ticketLabel.textContent = `Listek ${q.ticket} · vprašanje ${q.number}`;
+      counter.textContent = `${current + 1} / ${questions.length}`;
+      questionEl.textContent = q.title;
+      promptEl.textContent = q.prompt;
+      progressBar.style.width = `${(current / questions.length) * 100}%`;
+      scorePill.textContent = `${score} pravilnih`;
+
+      answersForRun[current].forEach((answer, index) => {
+        const button = document.createElement("button");
+        button.className = "answer";
+        button.innerHTML = `<strong>${index + 1}</strong><span>${answer.text}</span>`;
+        button.addEventListener("click", () => selectAnswer(button, answer.correct));
+        answersEl.appendChild(button);
+      });
+    }
+
+    function selectAnswer(button, isCorrect) {
+      if (locked) return;
+      locked = true;
+
+      const buttons = [...answersEl.querySelectorAll(".answer")];
+      buttons.forEach((item, index) => {
+        item.disabled = true;
+        if (answersForRun[current][index].correct) item.classList.add("correct");
+      });
+
+      if (isCorrect) {
+        score += 1;
+        feedbackEl.textContent = "Pravilno.";
+        feedbackEl.classList.add("ok");
+      } else {
+        button.classList.add("wrong");
+        feedbackEl.textContent = "Ni pravilno. Zeleno je označen pravilen odgovor.";
+        feedbackEl.classList.add("no");
+      }
+
+      scorePill.textContent = `${score} pravilnih`;
+      nextBtn.textContent = current === questions.length - 1 ? "Pokaži rezultat" : "Naslednje vprašanje";
+      nextBtn.hidden = false;
+    }
+
+    function nextQuestion() {
+      if (!locked) return;
+      current += 1;
+      if (current >= questions.length) {
+        showResult();
+      } else {
+        renderQuestion();
+      }
+    }
+
+    function showResult() {
+      quizView.classList.add("hidden");
+      resultView.classList.remove("hidden");
+      progressBar.style.width = "100%";
+      const percent = Math.round((score / questions.length) * 100);
+      document.getElementById("finalScore").textContent = `${percent}%`;
+      document.getElementById("resultText").textContent =
+        `Pravilno si odgovoril na ${score} od ${questions.length} vprašanj. Ob ponovitvi ostane vrstni red vprašanj enak, odgovori pa se znova premešajo.`;
+      scorePill.textContent = `${score} / ${questions.length}`;
+    }
+
+    document.getElementById("startBtn").addEventListener("click", startQuiz);
+    document.getElementById("restartBtn").addEventListener("click", startQuiz);
+    nextBtn.addEventListener("click", nextQuestion);
+  </script>
+</body>
+</html>
